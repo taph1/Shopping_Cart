@@ -12,18 +12,22 @@ A responsive shopping cart application for purchasing fruits.
 
 ## Deployment on Render
 
-This is a static site. On Render, use **Static Site** deployment:
+This is a pure static site (HTML/CSS/JS). On Render:
 
-1. Go to Render Dashboard → "New +" → **"Static Site"**
+1. Go to Render Dashboard → "New +" → **"Static Site"** (NOT Web Service)
 2. Connect your GitHub repository: `taph1/Shopping_Cart`
 3. Configure:
-   - **Name**: shopping-cart
-   - **Build Command**: Leave **EMPTY** (no build needed)
-   - **Publish Directory**: `.` (dot/period - current directory)
-   - **Start Command**: Leave **EMPTY** (not needed for static sites)
+   - **Name**: shopping-cart (or any name)
+   - **Branch**: main
+   - **Build Command**: **LEAVE COMPLETELY EMPTY** (delete any default text)
+   - **Publish Directory**: `.` (just a dot/period)
+   - **Start Command**: **LEAVE COMPLETELY EMPTY**
 4. Click "Create Static Site"
 
-**Important**: Make sure Build Command is completely empty. This is a pure static site with no build process.
+**Critical**: 
+- Use "Static Site" service type, NOT "Web Service"
+- Build Command must be completely empty (no npm install, no build scripts)
+- This project has no build process - it's pure static files
 
 ## Local Development
 
