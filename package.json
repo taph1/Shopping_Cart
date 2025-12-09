@@ -4,7 +4,7 @@
   "description": "Shopping cart application",
   "main": "index.html",
   "scripts": {
-    "start": "npx serve -s . -l 10000"
+    "start": "echo 'Static site - no build needed'"
   },
   "keywords": [
     "shopping",
@@ -12,9 +12,6 @@
     "static"
   ],
   "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "serve": "^14.2.1"
-  }
+  "license": "ISC"
 }
 
