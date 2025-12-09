@@ -2,16 +2,6 @@
   "name": "shopping-cart",
   "version": "1.0.0",
   "description": "Shopping cart application",
-  "main": "index.html",
-  "scripts": {
-    "start": "echo 'Static site - no build needed'"
-  },
-  "keywords": [
-    "shopping",
-    "cart",
-    "static"
-  ],
-  "author": "",
-  "license": "ISC"
+  "main": "index.html"
 }
 
