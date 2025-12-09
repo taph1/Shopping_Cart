@@ -2,6 +2,12 @@
   "name": "shopping-cart",
   "version": "1.0.0",
   "description": "Static shopping cart application",
-  "private": true
+  "private": true,
+  "scripts": {
+    "start": "npx serve -s . -l $PORT"
+  },
+  "dependencies": {
+    "serve": "^14.2.1"
+  }
 }
 
