@@ -1,8 +1,8 @@
 # Video files
 *.mp4
 
-# Screenshots
-*.png
+# Screenshots (but not product images)
+Captura*.png
 
 # OS files
 .DS_Store
