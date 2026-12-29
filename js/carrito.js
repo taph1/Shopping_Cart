@@ -33,82 +33,84 @@ Recuerda la importancia comentar con detalle el código.
  // Referencia al DOM para crear el ticket de compra// Creamos un array con los productos, precio y cantidad para hacer el front. Eventos click en imágenes: Se asocia un evento click a cada imagen de fruta utilizando su id para identificar el producto seleccionado.
 // Array de productos
 const productos = [
-    { nombre: 'Aranja', precio: 2.5, unidad: '€/kg' },
-    { nombre: 'Kiwi', precio: 4.2, unidad: '€/kg' },
-    { nombre: 'Llimones', precio: 1.2, unidad: '€/kg' },
-    { nombre: 'Pinya', precio: 2.8, unidad: '€/kg' },
-    { nombre: 'Sindria', precio: 1.2, unidad: '€/kg' },
-    { nombre: 'Aguacate', precio: 2.5, unidad: '€/kg' },
-    { nombre: 'Fresón', precio: 6.2, unidad: '€/kg' },
-    { nombre: 'Mandarina', precio: 1.9, unidad: '€/kg' },
-    { nombre: 'Manzana_Fuji', precio: 4.2, unidad: '€/kg' },
-    { nombre: 'Plátanos', precio: 3.2, unidad: '€/kg' },
-    { nombre: 'Pera', precio: 1.8, unidad: '€/kg' },
-    { nombre: 'Manzana_Golden', precio: 3.5, unidad: '€/kg' }
+    { id: 'Aranja', nombre: 'Pomelo', precio: 2.5, unidad: 'kg' },
+    { id: 'Kiwi', nombre: 'Kiwi', precio: 4.2, unidad: 'kg' },
+    { id: 'Llimones', nombre: 'Limón', precio: 1.2, unidad: 'kg' },
+    { id: 'Pinya', nombre: 'Piña', precio: 2.8, unidad: 'ud' },
+    { id: 'Sindria', nombre: 'Sandía', precio: 1.2, unidad: 'kg' },
+    { id: 'Aguacate', nombre: 'Aguacate', precio: 2.5, unidad: 'ud' },
+    { id: 'Fresón', nombre: 'Fresón', precio: 6.2, unidad: 'kg' },
+    { id: 'Mandarina', nombre: 'Mandarina', precio: 1.9, unidad: 'kg' },
+    { id: 'Manzana_Fuji', nombre: 'Manzana Fuji', precio: 4.2, unidad: 'kg' },
+    { id: 'Plátanos', nombre: 'Plátanos', precio: 3.2, unidad: 'kg' },
+    { id: 'Pera', nombre: 'Pera', precio: 1.8, unidad: 'kg' },
+    { id: 'Manzana_Golden', nombre: 'Manzana Golden', precio: 3.5, unidad: 'kg' }
 ];
 
-
-// Inicializar el carrito y el total
+// Productos que el cliente ha elegido
 let carrito = [];
-let totalCompra = 0;
 
-// Función para agregar un producto al carrito
-function agregarProducto(nombre, cantidad) {
-    const producto = productos.find(p => p.nombre === nombre);
-    if (producto) {
-        const costo = producto.precio * cantidad;
-        carrito.push({ nombre, cantidad, precio: producto.precio, costo });
-        totalCompra += costo;
-        actualizarCarrito();
+// Muestra los números con coma decimal: 8.4 -> "8,40"
+const euros = numero => numero.toFixed(2).replace('.', ',');
+
+// Añade un producto. Si ya está en el carrito, suma la cantidad
+function agregarProducto(producto, cantidad) {
+    const linea = carrito.find(l => l.producto === producto);
+    if (linea) {
+        linea.cantidad += cantidad;
+    } else {
+        carrito.push({ producto, cantidad });
     }
+    actualizarCarrito();
 }
 
-// Función para quitar un producto del carrito
+// Quita un producto del carrito
 function quitarProducto(index) {
-    const producto = carrito[index];
-    totalCompra -= producto.costo;
     carrito.splice(index, 1);
     actualizarCarrito();
 }
 
-// Función para actualizar la visualización del carrito
+// Vuelve a dibujar el carrito y calcula el total desde cero
 function actualizarCarrito() {
     const carritoElement = document.getElementById('carrito');
-    const preuFinalElement = document.getElementById('preuFinal');
     carritoElement.innerHTML = '';
+    let total = 0;
 
-    carrito.forEach((producto, index) => {
+    carrito.forEach(({ producto, cantidad }, index) => {
+        const { nombre, precio, unidad } = producto;
+        const costo = precio * cantidad;
+        total += costo;
+        const cantidadTexto = String(+cantidad.toFixed(3)).replace('.', ',');
+
         const productoElement = document.createElement('div');
         productoElement.className = 'carrito-item';
-        productoElement.innerHTML = `<span>${producto.nombre} ${producto.cantidad} kg x ${producto.precio.toFixed(2)}€/kg = ${(producto.costo).toFixed(2)} €</span>
-        <button onclick="quitarProducto(${index})"><i class="fa-solid fa-trash" style="color: #e72113;"></i></button>`;
+        productoElement.innerHTML = `<span>${nombre} ${cantidadTexto} ${unidad} x ${euros(precio)}€/${unidad} = ${euros(costo)} €</span>
+        <button onclick="quitarProducto(${index})" aria-label="Quitar ${nombre}"><i class="fa-solid fa-trash" style="color: #e72113;"></i></button>`;
         carritoElement.appendChild(productoElement);
     });
 
-    if (preuFinalElement) {
-        preuFinalElement.textContent = `${totalCompra.toFixed(2)}€`;
-    }
+    document.getElementById('preuFinal').textContent = `${euros(total)}€`;
 }
 
-// Función para manejar el click en las imágenes
-function manejarClick(event) {
-    const nombreFruta = event.target.id;
-    const cantidad = parseFloat(prompt(`¿Cuántos kilogramos de ${nombreFruta} quieres?`));
-    if (!isNaN(cantidad) && cantidad > 0) {
-        agregarProducto(nombreFruta, cantidad);
+// Pregunta la cantidad al hacer click en una imagen
+function pedirCantidad(producto) {
+    const pregunta = producto.unidad === 'kg' ? '¿Cuántos kilogramos' : '¿Cuántas unidades';
+    const respuesta = prompt(`${pregunta} de ${producto.nombre} quieres?`);
+    if (respuesta === null) return; // El cliente ha cancelado
+
+    // Number solo acepta números completos. Admite coma o punto decimal
+    const cantidad = Number(respuesta.trim().replace(',', '.'));
+    const valida = Number.isFinite(cantidad) && cantidad > 0
+        && (producto.unidad === 'kg' || Number.isInteger(cantidad));
+
+    if (valida) {
+        agregarProducto(producto, cantidad);
     } else {
         alert('Por favor, introduce una cantidad válida.');
     }
 }
 
-// Asociar el evento click a cada imagen de fruta
-document.querySelectorAll('img').forEach(img => {
-    img.addEventListener('click', manejarClick);
+// Asocia el evento click a la imagen de cada producto
+productos.forEach(producto => {
+    document.getElementById(producto.id).addEventListener('click', () => pedirCantidad(producto));
 });
-
-// Agregar eventos a las imágenes de los productos
-window.onload = () => {
-    productos.forEach(producto => {
-        document.getElementById(producto.nombre.replace(/ /g, '_')).onclick = () => agregarAlCarrito(producto.nombre, producto.precio);
-    });
-};
